@@ -32,12 +32,19 @@ namespace VotacionesResidenciales.Infrastructure.Persistence.Repositories
                 .Where(i => i.ConjuntoId == conjuntoId && i.Tipo == tipo)
                 .ToListAsync(ct);
 
-        public async Task<bool> ExisteNumeroEnConjuntoAsync(
-            Guid conjuntoId, string numero,
+        public async Task<bool> ExisteInmuebleConUbicacionAsync(
+            Guid conjuntoId,
+            string? torre,
+            string numero,
+            Guid? excluirInmuebleId = null,
             CancellationToken ct = default)
-            => await _dbSet
-                .AnyAsync(i => i.ConjuntoId == conjuntoId
-                    && i.Numero == numero, ct);
+            => await _dbSet.AnyAsync(i =>
+                i.ConjuntoId == conjuntoId &&
+                i.Numero == numero &&
+                i.Torre == torre &&
+                (!excluirInmuebleId.HasValue ||
+                 i.Id != excluirInmuebleId.Value),
+                ct);
 
         public async Task<decimal> SumarCoeficientesAsync(
             Guid conjuntoId, CancellationToken ct = default)

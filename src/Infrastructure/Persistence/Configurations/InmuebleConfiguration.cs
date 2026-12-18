@@ -39,7 +39,8 @@ namespace VotacionesResidenciales.Infrastructure.Persistence.Configurations
 
             // Numero único por conjunto
             builder.HasIndex(i => new { i.ConjuntoId, i.Torre, i.Numero })
-                .IsUnique();
+                .IsUnique()
+                .AreNullsDistinct(false);
 
             builder.HasMany(i => i.Residentes)
                 .WithOne(r => r.Inmueble)

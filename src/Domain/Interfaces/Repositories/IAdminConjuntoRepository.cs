@@ -37,5 +37,13 @@ namespace VotacionesResidenciales.Domain.Interfaces.Repositories
         Task AgregarAsignacionAsync(
             AdminConjuntoAsignacion asignacion,
             CancellationToken ct = default);
+
+        Task<bool> TieneAsignacionActivaAsync(
+            Guid adminId, Guid conjuntoId, CancellationToken ct = default);
+
+        Task<IReadOnlyList<Conjunto>> ObtenerConjuntosActivosAsignadosAsync(
+            Guid adminId, CancellationToken ct = default);
+
+
     }
 }

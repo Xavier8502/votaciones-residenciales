@@ -11,7 +11,13 @@ namespace VotacionesResidenciales.Domain.Interfaces.Repositories
         Task<IEnumerable<Inmueble>> ObtenerPorConjuntoAsync(Guid conjuntoId, CancellationToken ct = default);
         Task<Inmueble?> ObtenerConResidentesAsync(Guid id, CancellationToken ct = default);
         Task<IEnumerable<Inmueble>> ObtenerPorTipoAsync(Guid conjuntoId, TipoInmueble tipo, CancellationToken ct = default);
-        Task<bool> ExisteNumeroEnConjuntoAsync(Guid conjuntoId, string numero, CancellationToken ct = default);
+        Task<bool> ExisteInmuebleConUbicacionAsync(
+            Guid conjuntoId,
+            string? torre,
+            string numero,
+            Guid? excluirInmuebleId = null,
+            CancellationToken ct = default);
+
         Task<decimal> SumarCoeficientesAsync(Guid conjuntoId, CancellationToken ct = default);
     }
 }

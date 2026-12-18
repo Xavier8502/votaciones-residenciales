@@ -94,5 +94,24 @@ namespace VotacionesResidenciales.Infrastructure.Persistence.Repositories
             await _context.AdminConjuntoAsignaciones.AddAsync(
                 asignacion, ct);
         }
+
+        public Task<bool> TieneAsignacionActivaAsync(
+            Guid adminId, Guid conjuntoId, CancellationToken ct = default)
+            => _context.AdminConjuntoAsignaciones.AnyAsync(a =>
+                a.AdminConjuntoId == adminId && a.ConjuntoId == conjuntoId &&
+                a.Activo && a.AdminConjunto != null && a.AdminConjunto.Activo &&
+                a.Conjunto != null && a.Conjunto.Activo, ct);
+
+        public async Task<IReadOnlyList<Conjunto>> ObtenerConjuntosActivosAsignadosAsync(
+            Guid adminId, CancellationToken ct = default)
+            => await _context.AdminConjuntoAsignaciones
+                .Where(a => a.AdminConjuntoId == adminId && a.Activo &&
+                    a.AdminConjunto != null && a.AdminConjunto.Activo &&
+                    a.Conjunto != null && a.Conjunto.Activo)
+                .Select(a => a.Conjunto!)
+                .Distinct()
+                .OrderBy(c => c.Nombre)
+                .ToListAsync(ct);
+
     }
 }

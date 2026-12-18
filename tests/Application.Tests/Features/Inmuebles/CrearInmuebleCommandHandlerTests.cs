@@ -1,3 +1,4 @@
+
 using NSubstitute;
 using VotacionesResidenciales.Application.Common.Exceptions;
 using VotacionesResidenciales.Application.Features.Inmuebles.Commands.CrearInmueble;
@@ -25,23 +26,18 @@ public class CrearInmuebleCommandHandlerTests
     [Fact]
     public async Task Handle_ConjuntoExistente_DebeCrearYGuardarInmueble()
     {
-        var conjunto = Conjunto.Crear(
-            "El Prado", "900123456-7", "Calle 123", "Bogotá");
+        var conjunto = CrearConjunto();
 
-        var command = new CrearInmuebleCommand(
+        var command = CrearCommand(conjunto.Id, "101", " A ");
+
+        ConfigurarConjunto(conjunto);
+
+        _inmuebleRepo.ExisteInmuebleConUbicacionAsync(
             conjunto.Id,
-            "101",
-            TipoInmueble.Apartamento,
-            3.5m,
             "A",
-            "1");
-
-        _conjuntoRepo.ObtenerPorIdAsync(
-            conjunto.Id, Arg.Any<CancellationToken>())
-            .Returns(conjunto);
-
-        _inmuebleRepo.ExisteNumeroEnConjuntoAsync(
-            conjunto.Id, "101", Arg.Any<CancellationToken>())
+            "101",
+            null,
+            Arg.Any<CancellationToken>())
             .Returns(false);
 
         _uow.GuardarCambiosAsync(Arg.Any<CancellationToken>())
@@ -57,6 +53,7 @@ public class CrearInmuebleCommandHandlerTests
             Arg.Is<Inmueble>(i =>
                 i.ConjuntoId == conjunto.Id &&
                 i.Numero == "101" &&
+                i.Torre == "A" &&
                 i.Coeficiente == 3.5m),
             Arg.Any<CancellationToken>());
 
@@ -73,13 +70,7 @@ public class CrearInmuebleCommandHandlerTests
             conjuntoId, Arg.Any<CancellationToken>())
             .Returns((Conjunto?)null);
 
-        var command = new CrearInmuebleCommand(
-            conjuntoId,
-            "101",
-            TipoInmueble.Apartamento,
-            3.5m,
-            null,
-            null);
+        var command = CrearCommand(conjuntoId, "101", null);
 
         await Assert.ThrowsAsync<NotFoundException>(
             () => CrearHandler().Handle(
@@ -96,24 +87,19 @@ public class CrearInmuebleCommandHandlerTests
     [Fact]
     public async Task Handle_NumeroDuplicado_DebeFallarSinGuardar()
     {
-        var conjunto = Conjunto.Crear(
-            "El Prado", "900123456-7", "Calle 123", "Bogotá");
+        var conjunto = CrearConjunto();
 
-        _conjuntoRepo.ObtenerPorIdAsync(
-            conjunto.Id, Arg.Any<CancellationToken>())
-            .Returns(conjunto);
+        ConfigurarConjunto(conjunto);
 
-        _inmuebleRepo.ExisteNumeroEnConjuntoAsync(
-            conjunto.Id, "101", Arg.Any<CancellationToken>())
+        _inmuebleRepo.ExisteInmuebleConUbicacionAsync(
+            conjunto.Id,
+            "A",
+            "101",
+            null,
+            Arg.Any<CancellationToken>())
             .Returns(true);
 
-        var command = new CrearInmuebleCommand(
-            conjunto.Id,
-            "101",
-            TipoInmueble.Apartamento,
-            3.5m,
-            "A",
-            "1");
+        var command = CrearCommand(conjunto.Id, "101", "A");
 
         var result = await CrearHandler().Handle(
             command, CancellationToken.None);
@@ -128,4 +114,61 @@ public class CrearInmuebleCommandHandlerTests
         await _uow.DidNotReceive().GuardarCambiosAsync(
             Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task Handle_TorreVacia_DebeConsultarDuplicadoConTorreNull()
+    {
+        var conjunto = CrearConjunto();
+
+        ConfigurarConjunto(conjunto);
+
+        _inmuebleRepo.ExisteInmuebleConUbicacionAsync(
+            conjunto.Id,
+            null,
+            "101",
+            null,
+            Arg.Any<CancellationToken>())
+            .Returns(false);
+
+        var command = CrearCommand(conjunto.Id, "101", "   ");
+
+        var result = await CrearHandler().Handle(
+            command, CancellationToken.None);
+
+        Assert.True(result.Exitoso);
+
+        await _inmuebleRepo.Received(1).ExisteInmuebleConUbicacionAsync(
+            conjunto.Id,
+            null,
+            "101",
+            null,
+            Arg.Any<CancellationToken>());
+    }
+
+    private static Conjunto CrearConjunto() =>
+        Conjunto.Crear(
+            "El Prado",
+            "900123456-7",
+            "Calle 123",
+            "Bogotá");
+
+    private void ConfigurarConjunto(Conjunto conjunto)
+    {
+        _conjuntoRepo.ObtenerPorIdAsync(
+            conjunto.Id,
+            Arg.Any<CancellationToken>())
+            .Returns(conjunto);
+    }
+
+    private static CrearInmuebleCommand CrearCommand(
+        Guid conjuntoId,
+        string numero,
+        string? torre) =>
+        new(
+            conjuntoId,
+            numero,
+            TipoInmueble.Apartamento,
+            3.5m,
+            torre,
+            "1");
 }
