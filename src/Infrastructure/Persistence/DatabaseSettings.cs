@@ -8,6 +8,7 @@ public sealed class DatabaseSettings
     public string ConnectionStringName { get; init; } = "DefaultConnection";
     public string? MigrationsAssemblyName { get; init; }
     public bool ApplyMigrationsOnStartup { get; init; } = true;
+    public bool RunSeedOnStartup { get; init; } = false;
 }
 
 public static class DatabaseProviders
