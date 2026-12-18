@@ -1,3 +1,9 @@
 :host {
   display: block;
 }
+
+
+.edit-only-view {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+}

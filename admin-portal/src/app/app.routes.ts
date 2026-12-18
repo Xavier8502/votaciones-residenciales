@@ -35,6 +35,13 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'conjuntos/:id',
+        loadComponent: () =>
+          import('./admin/presentation/conjuntos/conjuntos-page.component').then(
+            (m) => m.ConjuntosPageComponent
+          )
+      },
+      {
         path: 'inmuebles',
         loadComponent: () =>
           import('./admin/presentation/inmuebles/inmuebles-page.component').then(
@@ -69,6 +76,27 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         redirectTo: 'asignaciones'
+      },
+      {
+        path: 'conjuntos',
+        loadComponent: () =>
+          import('./admin/presentation/conjuntos/conjuntos-page.component').then(
+            (m) => m.ConjuntosPageComponent
+          )
+      },
+      {
+        path: 'conjuntos/:id',
+        loadComponent: () =>
+          import('./admin/presentation/conjuntos/conjuntos-page.component').then(
+            (m) => m.ConjuntosPageComponent
+          )
+      },
+      {
+        path: 'inmuebles',
+        loadComponent: () =>
+          import('./admin/presentation/inmuebles/inmuebles-page.component').then(
+            (m) => m.InmueblesPageComponent
+          )
       },
       {
         path: 'asignaciones',

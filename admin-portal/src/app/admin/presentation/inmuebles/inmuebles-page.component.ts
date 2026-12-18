@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -17,6 +17,7 @@ import {
 } from '../../application/inmuebles/inmuebles.cqrs';
 import { Inmueble } from '../../domain/inmuebles/inmueble';
 import { tipoInmuebleOptions } from '../../domain/shared/catalogs';
+import { GetConjuntosDisponiblesInmueblesQuery } from '../../application/conjuntos/conjuntos.cqrs';
 
 @Component({
   selector: 'app-inmuebles-page',
@@ -41,12 +42,15 @@ export class InmueblesPageComponent {
   readonly error = signal('');
   readonly feedback = signal('');
   readonly items = signal<Inmueble[]>([]);
+  readonly conjuntos = signal<{ id: string; nombre: string }[]>([]);
+  readonly conjuntoId = signal<string>('');
   readonly selected = signal<Inmueble | null>(null);
   readonly createMode = signal(true);
   readonly filterTipo = signal<number | null>(null);
   readonly tipoOptions = tipoInmuebleOptions;
 
   readonly form = this.fb.nonNullable.group({
+    conjuntoId: ['', [Validators.required]],
     numero: ['', [Validators.required, Validators.maxLength(20)]],
     tipo: [1, [Validators.required]],
     coeficiente: [1, [Validators.required, Validators.min(0.01)]],
@@ -55,13 +59,34 @@ export class InmueblesPageComponent {
   });
 
   constructor() {
+    this.loadConjuntosDisponibles();
+  }
+
+  private loadConjuntosDisponibles(): void {
+    this.queryBus.execute<{ id: string; nombre: string }[]>(new GetConjuntosDisponiblesInmueblesQuery()).subscribe({
+      next: (conjuntos) => {
+        this.conjuntos.set(conjuntos);
+        const sessionConjuntoId = this.auth.currentConjuntoId();
+        const initial = conjuntos.find(c => c.id === sessionConjuntoId)?.id ?? conjuntos[0]?.id ?? '';
+        this.conjuntoId.set(initial);
+        this.form.controls.conjuntoId.setValue(initial);
+        if (initial) this.load();
+        else this.error.set('No tienes conjuntos activos asignados.');
+      },
+      error: (error: Error) => this.error.set(error.message || 'No fue posible cargar los conjuntos disponibles.')
+    });
+  }
+
+  setConjunto(value: string): void {
+    this.conjuntoId.set(value);
+    this.form.controls.conjuntoId.setValue(value);
     this.load();
   }
 
   load(): void {
-    const conjuntoId = this.auth.currentConjuntoId();
+    const conjuntoId = this.conjuntoId();
     if (!conjuntoId) {
-      this.error.set('La sesión no tiene un conjunto asociado.');
+      this.error.set('Selecciona un conjunto.');
       return;
     }
 
@@ -90,6 +115,7 @@ export class InmueblesPageComponent {
     this.selected.set(null);
     this.feedback.set('');
     this.form.reset({
+      conjuntoId: this.conjuntoId(),
       numero: '',
       tipo: 1,
       coeficiente: 1,
@@ -102,8 +128,10 @@ export class InmueblesPageComponent {
   select(item: Inmueble): void {
     this.createMode.set(false);
     this.selected.set(item);
+    this.conjuntoId.set(item.conjuntoId);
     this.feedback.set('');
     this.form.reset({
+      conjuntoId: item.conjuntoId,
       numero: item.numero,
       tipo: this.tipoCodeFromLabel(item.tipo),
       coeficiente: item.coeficiente,
@@ -119,9 +147,9 @@ export class InmueblesPageComponent {
       return;
     }
 
-    const conjuntoId = this.auth.currentConjuntoId();
+    const conjuntoId = this.conjuntoId();
     if (!conjuntoId) {
-      this.error.set('La sesión no tiene un conjunto asociado.');
+      this.error.set('Selecciona un conjunto.');
       return;
     }
 
@@ -162,6 +190,7 @@ export class InmueblesPageComponent {
       .execute<void>(
         new UpdateInmuebleCommand({
           id: this.selected()!.id,
+          conjuntoId: raw.conjuntoId,
           tipo: Number(raw.tipo),
           coeficiente: Number(raw.coeficiente),
           torre: raw.torre || null,

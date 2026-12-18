@@ -1,10 +1,11 @@
-import { Type } from '@angular/core';
+﻿import { Type } from '@angular/core';
 import { GetDashboardQueryHandler } from '../dashboard/dashboard.cqrs';
 import { LoginCommandHandler } from '../auth/auth.cqrs';
 import {
   CreateConjuntoCommandHandler,
   GetConjuntoDetailQueryHandler,
   GetConjuntosQueryHandler,
+  GetConjuntosDisponiblesInmueblesQueryHandler,
   UpdateConjuntoCommandHandler
 } from '../conjuntos/conjuntos.cqrs';
 import {
@@ -39,6 +40,7 @@ export const COMMAND_HANDLER_REGISTRY: Record<string, Type<unknown>> = {
 
 export const QUERY_HANDLER_REGISTRY: Record<string, Type<unknown>> = {
   '[Conjuntos] Get All': GetConjuntosQueryHandler,
+  '[Conjuntos] Get Available For Inmuebles': GetConjuntosDisponiblesInmueblesQueryHandler,
   '[Conjuntos] Get Detail': GetConjuntoDetailQueryHandler,
   '[Inmuebles] Get By Conjunto': GetInmueblesQueryHandler,
   '[Residentes] Get By Conjunto': GetResidentesQueryHandler,

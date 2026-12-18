@@ -38,7 +38,7 @@
   } @else {
     <section class="conjunto-grid" aria-label="Resumen por conjunto residencial">
       @for (item of conjuntos(); track item.conjunto.id) {
-        <article class="conjunto-card">
+        <a class="conjunto-card" [routerLink]="['/admin/conjuntos', item.conjunto.id]" [attr.aria-label]="'Editar conjunto ' + item.conjunto.nombre">
           <header class="conjunto-card-header">
             <div class="conjunto-heading">
               <span class="conjunto-icon">
@@ -98,7 +98,7 @@
               <strong>{{ item.conjunto.totalCoeficientes | number: '1.0-4' }}</strong>
             </div>
           </div>
-        </article>
+        </a>
       }
     </section>
   }

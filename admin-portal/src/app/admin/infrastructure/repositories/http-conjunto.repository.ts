@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -8,6 +8,10 @@ import { ConjuntoRepository } from '../../domain/repositories/conjunto.repositor
 @Injectable()
 export class HttpConjuntoRepository extends ConjuntoRepository {
   private readonly http = inject(HttpClient);
+
+  getAvailableForInmuebles(): Promise<{ id: string; nombre: string }[]> {
+    return firstValueFrom(this.http.get<{ id: string; nombre: string }[]>('/api/inmuebles/conjuntos-disponibles'));
+  }
 
   getAll(): Promise<ConjuntoResumen[]> {
     return firstValueFrom(this.http.get<ConjuntoResumen[]>('/api/conjuntos'));
