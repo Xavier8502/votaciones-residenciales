@@ -18,7 +18,7 @@ namespace VotacionesResidenciales.Infrastructure.Services
             _config = config;
         }
 
-        public string GenerarToken(Guid residenteId, string cedula,
+        public string GenerarToken(Guid userId, string cedula,
             string rol, Guid conjuntoId)
         {
             var key = new SymmetricSecurityKey(
@@ -29,7 +29,7 @@ namespace VotacionesResidenciales.Infrastructure.Services
 
             var claims = new[]
             {
-            new Claim(ClaimTypes.NameIdentifier, residenteId.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
             new Claim(ClaimTypes.Name, cedula),
             new Claim(ClaimTypes.Role, rol),
             new Claim("ConjuntoId", conjuntoId.ToString())

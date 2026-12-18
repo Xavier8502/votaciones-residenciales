@@ -30,13 +30,21 @@ namespace VotacionesResidenciales.Application.Features.Auth.Commands.Login
             LoginCommand request,
             CancellationToken ct)
         {
+            if (string.IsNullOrWhiteSpace(request.Cedula))
+            {
+                return Result<LoginResponse>.Fallo(
+                    "Cédula o PIN incorrectos.");
+            }
+
+            var cedula = request.Cedula.Trim();
+
             // SuperAdmin: identidad configurada exclusivamente en el servidor.
             var superAdminCedula = _configuration["SuperAdmin:Cedula"];
             var superAdminPinHash = _configuration["SuperAdmin:PinHash"];
 
             if (!string.IsNullOrWhiteSpace(superAdminCedula) &&
                 string.Equals(
-                    request.Cedula?.Trim(),
+                    cedula,
                     superAdminCedula.Trim(),
                     StringComparison.Ordinal))
             {
@@ -66,7 +74,7 @@ namespace VotacionesResidenciales.Application.Features.Auth.Commands.Login
 
             // Administradores residenciales.
             var admin = await _adminRepo
-                .ObtenerPorCedulaAsync(request.Cedula, ct);
+                .ObtenerPorCedulaAsync(cedula, ct);
 
             if (admin is not null)
             {
@@ -147,7 +155,7 @@ namespace VotacionesResidenciales.Application.Features.Auth.Commands.Login
 
             // Residentes: flujo existente.
             var residente = await _residenteRepo
-                .ObtenerPorCedulaAsync(request.Cedula, ct);
+                .ObtenerPorCedulaAsync(cedula, ct);
 
             if (residente is null)
             {
