@@ -1,4 +1,3 @@
-
 import { inject, Injectable } from '@angular/core';
 import { from, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -28,16 +27,22 @@ export class LoginCommandHandler
   execute(command: LoginCommand): Observable<LoginResult> {
     return from(this.authRepository.login(command.credentials)).pipe(
       map((result) => {
-        if (result.rol !== 'AdminConjunto') {
+        const allowedRoles = ['Residente', 'Propietario'];
+
+        if (!allowedRoles.includes(result.rol)) {
           this.session.clear();
+
           throw new Error(
-            'Esta interfaz está reservada para administradores del conjunto.'
+            'Esta interfaz está reservada para residentes y propietarios.'
           );
         }
 
-        // Todavía no hay JWT: el usuario debe elegir un conjunto.
-        if (result.requiereSeleccionConjunto || !result.token) {
-          return result;
+        if (!result.token) {
+          this.session.clear();
+
+          throw new Error(
+            'La API no devolvió un token válido.'
+          );
         }
 
         const session: AuthSession = {
