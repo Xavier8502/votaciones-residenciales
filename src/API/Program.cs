@@ -85,7 +85,7 @@ try
                 ScalarClient.Fetch);
             options.Authentication = new ScalarAuthenticationOptions
             {
-                PreferredSecurityScheme = "Bearer"
+                PreferredSecuritySchemes = ["Bearer"]
             };
         });
     }
@@ -133,7 +133,10 @@ try
             }
         }
 
-        await AppDbContextSeed.SeedAsync(context, logger);
+        if (databaseSettings.RunSeedOnStartup)
+        {
+            await AppDbContextSeed.SeedAsync(context, logger);
+        }
     }
 
     app.Run();

@@ -9,6 +9,7 @@ namespace VotacionesResidenciales.Application.Features.Inmuebles.Commands.Actual
 {
     public record ActualizarInmuebleCommand(
     Guid Id,
+    Guid ConjuntoId,
     decimal Coeficiente,
     TipoInmueble Tipo,
     string? Torre,

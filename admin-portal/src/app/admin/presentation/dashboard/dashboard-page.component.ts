@@ -1,4 +1,5 @@
 import { CommonModule, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, inject, signal } from '@angular/core';
 
 import {
@@ -18,6 +19,7 @@ import { DashboardConjunto } from '../../domain/dashboard/dashboard';
   imports: [
     CommonModule,
     DecimalPipe,
+    RouterLink,
     LucideBuilding2,
     LucideHouse,
     LucideRefreshCw,

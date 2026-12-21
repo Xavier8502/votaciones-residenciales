@@ -47,11 +47,9 @@ export class AdminShellComponent {
   readonly visibleNavigation = computed(() => {
     if (this.isSuperAdmin()) {
       return [
-        {
-          label: 'Asignaciones',
-          route: '/superadmin/asignaciones',
-          icon: 'conjuntos'
-        }
+        { label: 'Conjuntos', route: '/superadmin/conjuntos', icon: 'conjuntos' },
+        { label: 'Inmuebles', route: '/superadmin/inmuebles', icon: 'inmuebles' },
+        { label: 'Asignaciones', route: '/superadmin/asignaciones', icon: 'conjuntos' }
       ];
     }
 

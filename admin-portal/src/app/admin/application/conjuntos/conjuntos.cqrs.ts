@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+﻿import { inject, Injectable } from '@angular/core';
 import { from, Observable } from 'rxjs';
 
 import { ConjuntoDetalle, ConjuntoDraft, ConjuntoResumen } from '../../domain/conjuntos/conjunto';
@@ -8,6 +8,10 @@ import { Query, QueryHandler } from '../cqrs/query-bus';
 
 export class GetConjuntosQuery implements Query<ConjuntoResumen[]> {
   readonly type = '[Conjuntos] Get All';
+}
+
+export class GetConjuntosDisponiblesInmueblesQuery implements Query<{ id: string; nombre: string }[]> {
+  readonly type = '[Conjuntos] Get Available For Inmuebles';
 }
 
 export class GetConjuntoDetailQuery implements Query<ConjuntoDetalle> {
@@ -34,6 +38,17 @@ export class GetConjuntosQueryHandler implements QueryHandler<GetConjuntosQuery,
 
   execute(): Observable<ConjuntoResumen[]> {
     return from(this.repository.getAll());
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class GetConjuntosDisponiblesInmueblesQueryHandler
+  implements QueryHandler<GetConjuntosDisponiblesInmueblesQuery, { id: string; nombre: string }[]>
+{
+  private readonly repository = inject(ConjuntoRepository);
+
+  execute(): Observable<{ id: string; nombre: string }[]> {
+    return from(this.repository.getAvailableForInmuebles());
   }
 }
 

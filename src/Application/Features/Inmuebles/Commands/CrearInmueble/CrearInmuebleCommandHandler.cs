@@ -27,8 +27,10 @@ namespace VotacionesResidenciales.Application.Features.Inmuebles.Commands.CrearI
             _uow = uow;
         }
 
+
         public async Task<Result<Guid>> Handle(
-            CrearInmuebleCommand request, CancellationToken ct)
+            CrearInmuebleCommand request,
+            CancellationToken ct)
         {
             var conjunto = await _conjuntoRepo
                 .ObtenerPorIdAsync(request.ConjuntoId, ct);
@@ -36,19 +38,33 @@ namespace VotacionesResidenciales.Application.Features.Inmuebles.Commands.CrearI
             if (conjunto is null)
                 throw new NotFoundException(nameof(Conjunto), request.ConjuntoId);
 
-            var existe = await _inmuebleRepo
-                .ExisteNumeroEnConjuntoAsync(request.ConjuntoId, request.Numero, ct);
+            var numero = request.Numero.Trim();
+
+            var torre = string.IsNullOrWhiteSpace(request.Torre)
+                ? null
+                : request.Torre.Trim();
+
+            if (string.IsNullOrWhiteSpace(numero))
+                return Result<Guid>.Fallo("El número del inmueble es obligatorio.");
+
+            var existe = await _inmuebleRepo.ExisteInmuebleConUbicacionAsync(
+                request.ConjuntoId,
+                torre,
+                numero,
+                ct: ct);
 
             if (existe)
+            {
                 return Result<Guid>.Fallo(
-                    $"Ya existe el inmueble {request.Numero} en este conjunto.");
+                    $"Ya existe el inmueble {numero} en la torre indicada de este conjunto.");
+            }
 
             var inmueble = Inmueble.Crear(
                 request.ConjuntoId,
-                request.Numero,
+                numero,
                 request.Tipo,
                 request.Coeficiente,
-                request.Torre,
+                torre,
                 request.Piso);
 
             await _inmuebleRepo.AgregarAsync(inmueble, ct);

@@ -1,4 +1,4 @@
-<div class="page-shell">
+﻿<div class="page-shell">
   <header class="page-header">
     <div>
       <h1 class="page-title">Inmuebles</h1>
@@ -95,6 +95,15 @@
 
       <div class="panel-body">
         <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+          <div class="field-group">
+            <label class="field-label" for="conjuntoId">Conjunto</label>
+            <select id="conjuntoId" class="app-select" formControlName="conjuntoId" (change)="setConjunto(($any($event.target)).value)">
+              @for (conjunto of conjuntos(); track conjunto.id) {
+                <option [value]="conjunto.id">{{ conjunto.nombre }}</option>
+              }
+            </select>
+          </div>
+
           <div class="field-group">
             <label class="field-label" for="numero">Número</label>
             <input id="numero" class="app-input" type="text" formControlName="numero" />

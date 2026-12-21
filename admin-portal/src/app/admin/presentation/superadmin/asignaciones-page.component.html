@@ -4,12 +4,15 @@
       <p class="eyebrow">Administración global</p>
       <h1>Asignación de conjuntos</h1>
       <p class="subtitle">
-        Gestiona los conjuntos residenciales asignados a cada administrador.
+        Gestiona qué conjuntos residenciales puede administrar cada usuario.
       </p>
     </div>
 
-    <button type="button" class="secondary-button"
-      (click)="cargarDatos()" [disabled]="cargando() || guardando()">
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="cargarDatos()"
+      [disabled]="cargando() || guardando()">
       Actualizar
     </button>
   </header>
@@ -20,10 +23,15 @@
     <form class="assignment-form" (ngSubmit)="asignar()">
       <label>
         Administrador
-        <select name="administradorId" [(ngModel)]="administradorId" required>
+        <select
+          name="administradorId"
+          [(ngModel)]="administradorId"
+          required>
           <option value="">Selecciona un administrador</option>
-          <option *ngFor="let admin of administradores()"
-            [value]="admin.id" [disabled]="!admin.activo">
+          <option
+            *ngFor="let admin of administradores()"
+            [value]="admin.id"
+            [disabled]="!admin.activo">
             {{ nombreAdministrador(admin) }} — {{ admin.cedula }}
             {{ admin.activo ? '' : '(Inactivo)' }}
           </option>
@@ -32,15 +40,22 @@
 
       <label>
         Conjunto residencial
-        <select name="conjuntoId" [(ngModel)]="conjuntoId" required>
+        <select
+          name="conjuntoId"
+          [(ngModel)]="conjuntoId"
+          required>
           <option value="">Selecciona un conjunto</option>
-          <option *ngFor="let conjunto of conjuntos()" [value]="conjunto.id">
+          <option
+            *ngFor="let conjunto of conjuntos()"
+            [value]="conjunto.id">
             {{ conjunto.nombre }}
           </option>
         </select>
       </label>
 
-      <button type="submit" class="primary-button"
+      <button
+        type="submit"
+        class="primary-button"
         [disabled]="guardando() || cargando()">
         {{ guardando() ? 'Guardando...' : 'Asignar conjunto' }}
       </button>
@@ -48,14 +63,29 @@
 
     <p class="notice success" *ngIf="mensaje()">{{ mensaje() }}</p>
     <p class="notice error" *ngIf="error()">{{ error() }}</p>
-    <p class="loading" *ngIf="cargando()">Cargando información...</p>
+
+    <p class="empty-state" *ngIf="!cargando() && !administradores().length">
+      No se encontraron administradores.
+    </p>
+
+    <p class="empty-state" *ngIf="!cargando() && !conjuntos().length">
+      No hay conjuntos activos disponibles para asignar.
+    </p>
   </section>
 
   <section class="panel">
-    <h2>Administradores registrados</h2>
-    <p class="subtitle">{{ administradores().length }} administrador(es)</p>
+    <div class="table-header">
+      <div>
+        <h2>Administradores registrados</h2>
+        <p class="subtitle">
+          {{ administradores().length }} administrador(es)
+        </p>
+      </div>
+    </div>
 
-    <div class="table-container">
+    <p class="loading" *ngIf="cargando()">Cargando información...</p>
+
+    <div class="table-container" *ngIf="!cargando()">
       <table>
         <thead>
           <tr>
@@ -77,7 +107,7 @@
             <td>{{ conjuntosActivos(admin) }}</td>
           </tr>
 
-          <tr *ngIf="!cargando() && !administradores().length">
+          <tr *ngIf="!administradores().length">
             <td colspan="4" class="empty-cell">
               No hay administradores para mostrar.
             </td>

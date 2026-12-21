@@ -34,9 +34,18 @@ namespace VotacionesResidenciales.Domain.Entities
                 Numero = numero.Trim(),
                 Tipo = tipo,
                 Coeficiente = coef.Valor,
-                Torre = torre?.Trim(),
-                Piso = piso?.Trim()
+                Torre = NormalizarOpcional(torre),
+                Piso = NormalizarOpcional(piso)
             };
+        }
+
+        public void CambiarConjunto(Guid conjuntoId)
+        {
+            if (conjuntoId == Guid.Empty)
+                throw new ArgumentException("El conjunto es obligatorio.", nameof(conjuntoId));
+
+            ConjuntoId = conjuntoId;
+            MarcarModificado();
         }
 
         public void Actualizar(decimal coeficiente, TipoInmueble tipo,
@@ -45,9 +54,16 @@ namespace VotacionesResidenciales.Domain.Entities
             var coef = ValueObjects.Coeficiente.Crear(coeficiente);
             Coeficiente = coef.Valor;
             Tipo = tipo;
-            Torre = torre?.Trim();
-            Piso = piso?.Trim();
+            Torre = NormalizarOpcional(torre);
+            Piso = NormalizarOpcional(piso);
             MarcarModificado();
+        }
+
+        private static string? NormalizarOpcional(string? valor)
+        {
+            return string.IsNullOrWhiteSpace(valor)
+                ? null
+                : valor.Trim();
         }
     }
 }

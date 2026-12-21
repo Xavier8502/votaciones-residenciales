@@ -1,4 +1,4 @@
-export interface Inmueble {
+﻿export interface Inmueble {
   id: string;
   conjuntoId: string;
   numero: string;
@@ -21,6 +21,7 @@ export interface InmuebleDraft {
 
 export interface InmuebleUpdateDraft {
   id: string;
+  conjuntoId: string;
   tipo: number;
   coeficiente: number;
   torre?: string | null;

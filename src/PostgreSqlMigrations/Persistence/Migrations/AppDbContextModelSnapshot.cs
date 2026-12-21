@@ -235,6 +235,8 @@ namespace VotacionesResidenciales.Infrastructure.Persistence.Migrations
                     b.HasIndex("ConjuntoId", "Torre", "Numero")
                         .IsUnique();
 
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("ConjuntoId", "Torre", "Numero"), false);
+
                     b.ToTable("Inmuebles", (string)null);
                 });
 

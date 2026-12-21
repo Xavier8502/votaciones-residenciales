@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using VotacionesResidenciales.Domain.Interfaces.Repositories;
 using VotacionesResidenciales.Application.Features.Inmuebles.Commands.ActualizarInmueble;
 using VotacionesResidenciales.Application.Features.Inmuebles.Commands.CrearInmueble;
 using VotacionesResidenciales.Application.Features.Inmuebles.Queries.ObtenerInmuebles;
@@ -15,10 +17,48 @@ namespace VotacionesResidenciales.API.Controllers
     public class InmueblesController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly IAdminConjuntoRepository _adminRepo;
+        private readonly IConjuntoRepository _conjuntoRepo;
+        private readonly IInmuebleRepository _inmuebleRepo;
 
-        public InmueblesController(IMediator mediator)
+        public InmueblesController(
+            IMediator mediator,
+            IAdminConjuntoRepository adminRepo,
+            IConjuntoRepository conjuntoRepo,
+            IInmuebleRepository inmuebleRepo)
         {
             _mediator = mediator;
+            _adminRepo = adminRepo;
+            _conjuntoRepo = conjuntoRepo;
+            _inmuebleRepo = inmuebleRepo;
+        }
+
+        private bool EsSuperAdmin => User.IsInRole("SuperAdmin");
+
+        private Guid AdminId => Guid.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
+
+        private async Task<bool> PuedeAdministrarConjuntoAsync(Guid conjuntoId, CancellationToken ct)
+            => EsSuperAdmin || (AdminId != Guid.Empty &&
+                await _adminRepo.TieneAsignacionActivaAsync(AdminId, conjuntoId, ct));
+
+        [HttpGet("conjuntos-disponibles")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> ObtenerConjuntosDisponibles(CancellationToken ct)
+        {
+            if (EsSuperAdmin)
+            {
+                var todos = await _conjuntoRepo.ObtenerTodosAsync(ct);
+                return Ok(todos.Where(c => c.Activo)
+                    .OrderBy(c => c.Nombre)
+                    .Select(c => new { id = c.Id, nombre = c.Nombre }));
+            }
+
+            if (AdminId == Guid.Empty)
+                return Forbid();
+
+            var conjuntos = await _adminRepo.ObtenerConjuntosActivosAsignadosAsync(AdminId, ct);
+            return Ok(conjuntos.Select(c => new { id = c.Id, nombre = c.Nombre }));
         }
 
         /// <summary>Obtener inmuebles por conjunto</summary>
@@ -30,6 +70,9 @@ namespace VotacionesResidenciales.API.Controllers
             [FromQuery] TipoInmueble? tipo,
             CancellationToken ct)
         {
+            if (!await PuedeAdministrarConjuntoAsync(conjuntoId, ct))
+                return Forbid();
+
             var result = await _mediator.Send(
                 new ObtenerInmueblesQuery(conjuntoId, tipo), ct);
 
@@ -44,6 +87,9 @@ namespace VotacionesResidenciales.API.Controllers
             [FromBody] CrearInmuebleCommand command,
             CancellationToken ct)
         {
+            if (!await PuedeAdministrarConjuntoAsync(command.ConjuntoId, ct))
+                return Forbid();
+
             var result = await _mediator.Send(command, ct);
 
             if (!result.Exitoso)
@@ -64,6 +110,14 @@ namespace VotacionesResidenciales.API.Controllers
         {
             if (id != command.Id)
                 return BadRequest(new { Error = "El Id no coincide." });
+
+            var inmueble = await _inmuebleRepo.ObtenerPorIdAsync(id, ct);
+            if (inmueble is null)
+                return NotFound();
+
+            if (!await PuedeAdministrarConjuntoAsync(inmueble.ConjuntoId, ct) ||
+                !await PuedeAdministrarConjuntoAsync(command.ConjuntoId, ct))
+                return Forbid();
 
             var result = await _mediator.Send(command, ct);
 

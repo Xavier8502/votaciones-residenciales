@@ -1,20 +1,24 @@
 <div class="page-shell">
   <header class="page-header">
     <div>
-      <h1 class="page-title">Conjuntos</h1>
-      <p class="page-subtitle">Alta y actualización de la información base del conjunto.</p>
+      <h1 class="page-title">{{ editOnly ? 'Editar conjunto' : 'Conjuntos' }}</h1>
+      <p class="page-subtitle">
+        {{ editOnly ? 'Actualiza la información del conjunto residencial seleccionado.' : 'Alta y actualización de la información base del conjunto.' }}
+      </p>
     </div>
 
-    <div class="toolbar">
-      <button class="app-button ghost" type="button" (click)="load()">
-        <svg lucideRefreshCw size="16"></svg>
-        Recargar
-      </button>
-      <button class="app-button primary" type="button" (click)="startCreate()">
-        <svg lucideCirclePlus size="16"></svg>
-        Nuevo conjunto
-      </button>
-    </div>
+    @if (!editOnly) {
+      <div class="toolbar">
+        <button class="app-button ghost" type="button" (click)="load()">
+          <svg lucideRefreshCw size="16"></svg>
+          Recargar
+        </button>
+        <button class="app-button primary" type="button" (click)="startCreate()">
+          <svg lucideCirclePlus size="16"></svg>
+          Nuevo conjunto
+        </button>
+      </div>
+    }
   </header>
 
   @if (error()) {
@@ -24,7 +28,12 @@
     <div class="status-banner success">{{ feedback() }}</div>
   }
 
-  <section class="split-view">
+  @if (editOnly && loading()) {
+    <div class="empty-state">Cargando conjunto...</div>
+  }
+
+  <section class="split-view" [class.edit-only-view]="editOnly">
+    @if (!editOnly) {
     <article class="panel">
       <div class="panel-header">
         <div>
@@ -68,6 +77,7 @@
         }
       </div>
     </article>
+    }
 
     <article class="panel">
       <div class="panel-header">
